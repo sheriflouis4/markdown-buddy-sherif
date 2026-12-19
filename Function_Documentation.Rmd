@@ -1,0 +1,50 @@
+---
+title: "Numeric outlier detection in R"
+author: "Sherif Louis | BDA400 Assignment 1"
+date: "2026-12-19"
+output: html_document
+---
+
+**AI Assistance Declaration:** I used ChatGPT (GPT-6.2, December 19, 2026) for function drafting, test design, documentation and reflection drafting, which I reviewed. Prompts used: see AI_Appendix.md for the actual request and screenshot-based exchanges. I verified outputs by executing the R code in RStudio, comparing the sample with boxplot.stats(), and calculating IQR limits in Excel. All final calculations are done by myself. I am responsible for the accuracy and originality of this work.
+
+# Purpose
+
+The `remove_outliers()` function identifies extreme observations using the interquartile range (IQR) rule and returns the retained numeric values. It is intended for a synthetic-data demonstration.
+
+## Inputs
+
+- `data`: a numeric vector of observations.
+- Missing and infinite values are excluded before computing quartiles.
+
+## Outputs
+
+A numeric vector containing finite observations within the lower and upper IQR thresholds, in their original order. A vector without any finite observations returns `numeric(0)`.
+
+## Function
+
+```{r function-definition}
+source("remove_outliers.R", local = TRUE)
+print(remove_outliers)
+```
+
+## Example usage
+
+```{r example}
+sample_data <- c(10, 12, 14, 16, 18, 20, 100)
+remove_outliers(sample_data)
+```
+
+## Edge cases and cross-check
+
+```{r verification}
+remove_outliers(c(sample_data, NA))
+remove_outliers(c(NA_real_, NA_real_))
+remove_outliers(c(10, 10, 10))
+boxplot.stats(sample_data)$out
+stopifnot(identical(remove_outliers(sample_data),
+                    sample_data[!sample_data %in% boxplot.stats(sample_data)$out]))
+```
+
+## Interpretation
+
+The original implementation did not handle missing values. The refined version excludes non-finite values and validates the input. The Excel cross-check for the demonstration dataset gave Q1 = 13, Q3 = 19, IQR = 6 and thresholds of 4 and 28. This supports removing 100 in this example, but in a real dataset outlier removal requires substantive justification.
